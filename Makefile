@@ -100,27 +100,9 @@ unshare:
 							PS1='(unshare)\w ' \
 							/bin/bash -l
 	@echo '<-- ($@)' >&2
-chroot:
+aptlist-installed:
 	@mmdebstrap --unshare-helper \
 			/usr/sbin/chroot $(ROOTFS) \
-			/usr/bin/env -i \
-				LANG=C \
-				LC_ALL=C \
-				TERM=linux \
-				HOME=/root \
-				PATH=/usr/sbin:/usr/bin:/sbin:/bin \
-				PS1='(unshare)\w ' \
-				/bin/bash -l
-	@echo '<-- ($@)' >&2
-auto-shell:
-	@mmdebstrap --unshare-helper \
-			/usr/sbin/chroot $(ROOTFS) \
-			/usr/bin/env -i \
-				LANG=C \
-				LC_ALL=C \
-				TERM=linux \
-				HOME=/root \
-				PATH=/usr/sbin:/usr/bin:/sbin:/bin \
 				apt list --installed
 	@echo '<-- ($@)' >&2
 

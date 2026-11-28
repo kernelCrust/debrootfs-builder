@@ -4,6 +4,7 @@ SHELL	:= /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
 
+# -- Working environment --
 WORKDIR	:= ./work-dir
 CACHE	:= $(WORKDIR)/cache
 LOGFILE	:= $(WORKDIR)/bootstrap.log
@@ -57,33 +58,32 @@ log:
 	@less $(WORKDIR)/bootstrap.log
 # # # # # # # # # # # # # # # # # # # # # # # #
 initrd:
-	@$(MAKE) iiiiiiiiii
-	@echo '<-- ($@)'
-initrd-sub:
+	@$(MAKE) sub-initrd  4> $(INITRD)
+	@echo '<-- ($@)' >&2
+sub-initrd:
 	@cd $(ROOTFS) && \
 		mmdebstrap --unshare-helper find . \
-		| mmdebstrap --unshare-helper cpio -o -V -H newc --owner=0:0 \
-		| gzip -9
-	@echo '<-- ($@)'
+		| mmdebstrap --unshare-helper cpio -o -V -H newc \
+		| gzip -9 >&4
+	@echo '<-- ($@)' >&2
 
 bootstrap: clean-rootfs
 	@mkdir -vp $(CACHE)
 	@mmdebstrap --unshare-helper mkdir -vp $(ROOTFS)
-	#ls -la /proc/self/fd; sleep 9999 #to check busied FDs - leads to error under Trixie
 	exec 3>&-; \
 		mmdebstrap $(MAIN_OPTS) $(APPEND_HOOKS) $(SUITE) $(ROOTFS)
-	@echo '<-- ($@)'
+	@echo '<-- ($@)' >&2
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 clean: clean-rootfs clean-workdir
-	@echo '<-- ($@)'
+	@echo '<-- ($@)' >&2
 clean-workdir:
 	@rm -rf $(WORKDIR)
-	@echo '<-- ($@)'
+	@echo '<-- ($@)' >&2
 clean-rootfs:
 	@ mmdebstrap --unshare-helper \
 		rm -rfv "$(ROOTFS)" \
-	@echo '<-- ($@)'
+	@echo '<-- ($@)' >&2
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 unshare:
@@ -99,7 +99,7 @@ unshare:
 							PATH=/usr/sbin:/usr/bin:/sbin:/bin \
 							PS1='(unshare)\w ' \
 							/bin/bash -l
-	@echo '<-- ($@)'
+	@echo '<-- ($@)' >&2
 chroot:
 	@mmdebstrap --unshare-helper \
 			/usr/sbin/chroot $(ROOTFS) \
@@ -111,7 +111,7 @@ chroot:
 				PATH=/usr/sbin:/usr/bin:/sbin:/bin \
 				PS1='(unshare)\w ' \
 				/bin/bash -l
-	@echo '<-- ($@)'
+	@echo '<-- ($@)' >&2
 auto-shell:
 	@mmdebstrap --unshare-helper \
 			/usr/sbin/chroot $(ROOTFS) \
@@ -122,29 +122,31 @@ auto-shell:
 				HOME=/root \
 				PATH=/usr/sbin:/usr/bin:/sbin:/bin \
 				apt list --installed
-	@echo '<-- ($@)'
+	@echo '<-- ($@)' >&2
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 kvm kvm.ttyS0:
-	@INITRD=./initrd.img scripts/kvm-runner.sh $@
+	@scripts/kvm-runner.sh $@
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
 CHECK_GIT_STATUS = git status -s | sed 's/"/|/g'
 sync: commitall pull push
+	@echo '<-- ($@)' >&2
 pull:
+	@echo '--> PULL from GitHub..' >&2
 	@git pull
 push:
-	@echo '--> PUSH to GitHub..'
+	@echo '--> PUSH to GitHub..' >&2
 	@git push
 commitall: addall
-	@echo '--> COMMIT if STATUS allows..'
+	@echo '--> COMMIT if STATUS allows..' >&2
 	@if [ -n "$(shell $(CHECK_GIT_STATUS))" ]; \
 		then \
 			git commit -m 'saving'; \
 		else \
-			echo '--- nothing to commit'; \
+			echo '--- nothing to commit' >&2; \
 	fi
 addall:
-	@echo '--> ADD-ALL..'
+	@echo '--> ADD-ALL..' >&2
 	@git add .

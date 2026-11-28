@@ -1,6 +1,7 @@
 #!/bin/sh
 set -euo pipefail
 
+#INITRD=/boot/initrd.img-6.12.107+deb13-amd64
 COMMON_ARG="-m 16G -kernel /boot/vmlinuz-6.12.107+deb13-amd64 \
 -initrd $INITRD -net nic -net user \
 "
@@ -23,5 +24,6 @@ case "$1" in
 esac
 
 STORAGE=""
+set -x
 kvm $COMMON_ARG $STORAGE -append "$APPEND"
 

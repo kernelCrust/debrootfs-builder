@@ -130,7 +130,14 @@ kvm kvm.ttyS0:
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
-CHECK_GIT_STATUS = git status -s | sed 's/"/|/g'
+#CHECK_GIT_STATUS = git status -s | sed 's/"/|/g'
+#commitall: addall
+#	@echo '--> COMMIT if STATUS allows..' >&2
+#	@if [ -n "$(shell $(CHECK_GIT_STATUS))" ]; \
+#
+HOST:= $(shell hostname -s)
+USER:= $(shell id -un)
+
 sync: commitall pull push
 	@echo '<-- ($@)' >&2
 pull:
@@ -141,9 +148,8 @@ push:
 	@git push
 commitall: addall
 	@echo '--> COMMIT if STATUS allows..' >&2
-	@if [ -n "$(shell $(CHECK_GIT_STATUS))" ]; \
-		then \
-			git commit -m 'saving'; \
+	@if ! git diff --cached --quiet; then \
+			git commit -m 'synced by $(USER)@$(HOST)'; \
 		else \
 			echo '--- nothing to commit' >&2; \
 	fi

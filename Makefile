@@ -90,6 +90,8 @@ clean-rootfs:
 	@echo '<-- ($@)' >&2
 
 # # # # # # # # # # # # # # # # # # # # # # # #
+.PHONY: unshare aptlist kvm kvm.ttS0
+
 unshare:
 	@mmdebstrap --unshare-helper \
 				unshare --fork \
@@ -110,7 +112,6 @@ aptlist:
 				apt list --installed
 	@echo '<-- ($@)' >&2
 
-# # # # # # # # # # # # # # # # # # # # # # # #
 kvm kvm.ttyS0:
 	@scripts/kvm-runner.sh $@
 

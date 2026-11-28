@@ -15,5 +15,5 @@ case "$1" in
 esac
 
 set -x
-kvm $COMMON_ARG $STORAGE -append "$APPEND"
+kvm $COMMON_ARG -append "$APPEND"
 

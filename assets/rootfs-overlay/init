@@ -1,0 +1,33 @@
+#!/bin/sh
+
+
+# # # # # # # # # # # # # #
+# system dirs
+mount --make-rprivate				/	# in case we are under container
+
+mkdir -p							/proc
+mount -t proc 			proc		/proc		-o nodev,noexec,nosuid
+
+mkdir -p							/sys
+mount -t sysfs			sysfs		/sys		-o nodev,noexec,nosuid
+
+mkdir -p					-m 0755	/dev
+mount -t devtmpfs		udev		/dev
+mkdir -p							/dev/pts
+mount -t devpts			devpts		/dev/pts	-o noexec,nosuid,gid=5,mode=0620
+
+
+# # # # # # # # # # # # # #
+# minimal environment
+export LANG=C
+export LC_ALL=C
+export TERM="${TERM:-linux}"	#export TERM=xterm-256color
+export HOME=/root
+
+mkdir -p -m 0700 "$HOME"
+
+# # # # # # # # # # # # # #
+# rescue shell
+while true; do
+	PS1='(initrd)\w\$ ' setsid /bin/bash #-o vi
+done

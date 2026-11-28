@@ -1,0 +1,41 @@
+" Global Vim configuration for RAA base image
+
+let g:skip_defaults_vim = 1             " Prevent defaults.vim from overriding global settings
+
+" Core behavior and syntax
+syntax on                               " Enable syntax highlighting
+set background=dark                     " Optimize colors for dark terminal backgrounds
+filetype plugin indent on               " Enable filetype detection, plugins, and smart indenting
+set mouse=                              " Disable mouse capture to preserve terminal copy-paste
+set backspace=indent,eol,start          " Allow Backspace over autoindent, line breaks, and insert start
+set history=200                         " Keep 200 lines of command-line and search history
+set nrformats-=octal                    " Treat leading-zero numbers as decimal when using Ctrl-A/Ctrl-X
+
+" UI, status, and navigation
+set number                              " Show absolute line number on the current line
+set relativenumber                      " Show relative line numbers on all other lines
+set ruler                               " Display cursor line and column position in status bar
+set showcmd                             " Show partial command keys in the bottom corner
+set showmatch                           " Briefly jump to matching bracket when closing one
+set wildmenu                            " Enable visual autocomplete menu in command-line mode
+set scrolloff=3                         " Keep at least 3 context lines visible above/below cursor
+set display=truncate                    " Show '@@@' instead of '@' when last line doesn't fit
+
+" Jump to the last cursor position when reopening a file
+au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
+
+" Indentation defaults (hard tabs, 4 spaces width)
+set noexpandtab                         " Use real tab characters instead of spaces
+set tabstop=4                           " Display width of a tab character in spaces
+set softtabstop=4                       " Number of spaces a tab counts for during editing
+set shiftwidth=4                        " Number of spaces used for autoindent and >> / <<
+
+" Whitespace visualization characters (toggle with :set list!)
+" NOTE: can lead to error in some easy terminals because of UTF-8
+" set listchars=tab:▒░,trail:·,eol:¶
+
+" Search behavior
+set incsearch                           " Highlight matches dynamically while typing search query
+set hlsearch                            " Highlight all matches of the previous search pattern
+set ignorecase                          " Ignore case when searching with all-lowercase letters
+set smartcase                           " Override ignorecase if search contains uppercase letters

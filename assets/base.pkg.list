@@ -1,0 +1,14 @@
+# NET etc
+ca-certificates
+curl
+iproute2
+iputils-ping
+
+# ultimate
+procps
+psmisc
+
+# comfort
+less
+vim
+

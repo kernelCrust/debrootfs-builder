@@ -1,0 +1,17 @@
+# NET etc
+dhcpcd-base
+
+# hardware
+kmod
+pciutils
+usbutils
+
+# FS
+fdisk
+e2fsprogs
+dosfstools
+exfatprogs
+
+# comfort
+file
+tree

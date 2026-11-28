@@ -27,6 +27,7 @@ PKGS	:= assets/$(PROFILE).pkg.list
 INCL_PKG:= $(shell grep -vE '^\s*(#|$$)' $(PKGS))
 
 # --- Options ---
+
 VARCACHE:= var/cache/apt/archives
 MAIN_OPTS	:= \
 		--architecture=$(ARCH) --mode=$(MODE) --variant=$(VARIANT) \
@@ -49,7 +50,7 @@ APPEND_HOOKS:= \
 
 
 # # # # # # # # # # # # # # # # # # # # # # # #
-.PHONY: dev log initrd bootstrap clean clean-rootfs clean-workdir
+.PHONY: dev log all initrd sub-initrd bootstrap clean clean-rootfs clean-workdir
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 dev:
@@ -57,6 +58,9 @@ dev:
 log:
 	@less $(WORKDIR)/bootstrap.log
 # # # # # # # # # # # # # # # # # # # # # # # #
+all: bootstrap initrd
+	@echo '<-- ($@)' >&2
+
 initrd:
 	@$(MAKE) sub-initrd  4> $(INITRD)
 	@echo '<-- ($@)' >&2
@@ -100,7 +104,7 @@ unshare:
 							PS1='(unshare)\w ' \
 							/bin/bash -l
 	@echo '<-- ($@)' >&2
-aptlist-installed:
+aptlist:
 	@mmdebstrap --unshare-helper \
 			/usr/sbin/chroot $(ROOTFS) \
 				apt list --installed
@@ -112,6 +116,7 @@ kvm kvm.ttyS0:
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
+.PHONY: sync pull push commitall addall
 HOST:= $(shell hostname -s)
 USER:= $(shell id -un)
 

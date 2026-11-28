@@ -27,19 +27,17 @@ INCL_PKG:= $(shell grep -vE '^\s*(#|$$)' $(PKGS))
 
 # --- Options ---
 VARCACHE:= var/cache/apt/archives
-		#--skip=check/empty,update \
-
 MAIN_OPTS	:= \
-		--skip=essential/unlink \
 		--architecture=$(ARCH) --mode=$(MODE) --variant=$(VARIANT) \
 		--dpkgopt=$(DPKGOPTS) --aptopt=$(APTOPTS) --include="$(INCL_PKG)" \
+		--skip=essential/unlink \
 		--setup-hook="mkdir -p $(CACHE) $(ROOTFS)/$(VARCACHE)" \
 		--setup-hook="sync-in $(CACHE) /$(VARCACHE)" \
-		--customize-hook="sync-out /$(VARCACHE) $(CACHE)"
+		--customize-hook="sync-out /$(VARCACHE) $(CACHE)" \
+		--verbose
+#--skip=check/empty,update 
 
 # --- Hooks -----
-		#--customize-hook='chroot "$$1" /bin/bash' \
-
 APPEND_HOOKS:= \
 		--customize-hook="copy-in assets/rootfs-overlay/ /tmp/" \
 		--customize-hook='chroot "$$1" chown -R 0:0 /tmp/rootfs-overlay' \
@@ -71,7 +69,9 @@ initrd-sub:
 bootstrap: clean-rootfs
 	@mkdir -vp $(CACHE)
 	@mmdebstrap --unshare-helper mkdir -vp $(ROOTFS)
-	mmdebstrap $(MAIN_OPTS) $(APPEND_HOOKS) $(SUITE) $(ROOTFS) #2>&1 | tee $(LOGFILE)
+	#ls -la /proc/self/fd; sleep 9999 #to check busied FDs - leads to error under Trixie
+	exec 3>&-; \
+		mmdebstrap $(MAIN_OPTS) $(APPEND_HOOKS) $(SUITE) $(ROOTFS)
 	@echo '<-- ($@)'
 
 # # # # # # # # # # # # # # # # # # # # # # # #

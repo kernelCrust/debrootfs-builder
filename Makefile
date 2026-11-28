@@ -130,11 +130,6 @@ kvm kvm.ttyS0:
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
-#CHECK_GIT_STATUS = git status -s | sed 's/"/|/g'
-#commitall: addall
-#	@echo '--> COMMIT if STATUS allows..' >&2
-#	@if [ -n "$(shell $(CHECK_GIT_STATUS))" ]; \
-#
 HOST:= $(shell hostname -s)
 USER:= $(shell id -un)
 

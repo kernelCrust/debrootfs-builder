@@ -149,7 +149,9 @@ push:
 commitall: addall
 	@echo '--> COMMIT if STATUS allows..' >&2
 	@if ! git diff --cached --quiet; then \
-			git commit -m 'synced by $(USER)@$(HOST)'; \
+			git commit \
+					-m "sync [$(USER)@$(HOST)]" \
+					-m "$$(git status -s)"; \
 		else \
 			echo '--- nothing to commit' >&2; \
 	fi

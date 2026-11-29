@@ -100,7 +100,7 @@ clean-rootfs:
 	@echo '<-- ($@)' >&2
 
 # # # # # # # # # # # # # # # # # # # # # # # #
-.PHONY: unshare aptlist kvm kvm.ttS0
+.PHONY: unshare aptlist kvm kvm.ttS0 microvm
 
 unshare:
 	@# -- direct call `unshare` seems not to set up valid uid/gid. Or fancy too much
@@ -124,7 +124,7 @@ aptlist:
 				apt list --installed
 	@echo '<-- ($@)' >&2
 
-kvm kvm.ttyS0:
+kvm kvm.ttyS0 microvm:
 	@scripts/kvm-runner.sh $@
 
 # # # # # # # # # # # # # # # # # # # # # # # #

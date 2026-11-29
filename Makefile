@@ -10,6 +10,7 @@ CACHE	:= $(WORKDIR)/cache
 LOGFILE	:= $(WORKDIR)/bootstrap.log
 INITRD	:= $(WORKDIR)/initrd.img
 
+# -- if not set up inside `.ENV` for using /tmp/some-directory-name
 ROOTFS	?= $(WORKDIR)/chrootfs
 
 
@@ -27,11 +28,14 @@ PKGS	:= assets/$(PROFILE).pkg.list
 INCL_PKG:= $(shell grep -vE '^\s*(#|$$)' $(PKGS))
 
 # --- Options ---
-
-VARCACHE:= var/cache/apt/archives
 MAIN_OPTS	:= \
 		--architecture=$(ARCH) --mode=$(MODE) --variant=$(VARIANT) \
 		--dpkgopt=$(DPKGOPTS) --aptopt=$(APTOPTS) --include="$(INCL_PKG)" \
+		--verbose
+
+# --- Caching ---
+VARCACHE:= var/cache/apt/archives
+CACHE_OPTS	:= \
 		--skip=essential/unlink \
 		--setup-hook="mkdir -p $(CACHE) $(ROOTFS)/$(VARCACHE)" \
 		--setup-hook="sync-in $(CACHE) /$(VARCACHE)" \
@@ -40,7 +44,7 @@ MAIN_OPTS	:= \
 #--skip=check/empty,update 
 
 # --- Hooks -----
-APPEND_HOOKS:= \
+HOOKS_OPTS	:= \
 		--customize-hook="copy-in assets/rootfs-overlay/ /tmp/" \
 		--customize-hook='chroot "$$1" chown -R 0:0 /tmp/rootfs-overlay' \
 		--customize-hook='chroot "$$1" find /tmp/rootfs-overlay -type f -exec chmod 0644 {} +' \
@@ -49,22 +53,27 @@ APPEND_HOOKS:= \
 		--verbose
 
 
+# --- All-in-one Options -----
+ALL_OPTS	:= $(MAIN_OPTS) $(CACHE_OPTS) $(HOOKS_OPTS)
+
+
 # # # # # # # # # # # # # # # # # # # # # # # #
 .PHONY: dev log all initrd sub-initrd bootstrap clean clean-rootfs clean-workdir
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 dev:
 	@vim Makefile
-log:
-	@less $(WORKDIR)/bootstrap.log
+
 # # # # # # # # # # # # # # # # # # # # # # # #
 all: bootstrap initrd
 	@echo '<-- ($@)' >&2
 
 initrd:
+	@# -- work around for saving file in the current user priveleges context
 	@$(MAKE) sub-initrd  4> $(INITRD)
 	@echo '<-- ($@)' >&2
 sub-initrd:
+	@# switching to root priveleges inside ChRootFS
 	@cd $(ROOTFS) && \
 		mmdebstrap --unshare-helper find . \
 		| mmdebstrap --unshare-helper cpio -o -V -H newc \
@@ -74,8 +83,9 @@ sub-initrd:
 bootstrap: clean-rootfs
 	@mkdir -vp $(CACHE)
 	@mmdebstrap --unshare-helper mkdir -vp $(ROOTFS)
+	@# -- starting under ViFM on Trixie's mmdebstrap leads to error: 'cat >&10'
 	exec 3>&-; \
-		mmdebstrap $(MAIN_OPTS) $(APPEND_HOOKS) $(SUITE) $(ROOTFS)
+		mmdebstrap $(ALL_OPTS) $(SUITE) $(ROOTFS)
 	@echo '<-- ($@)' >&2
 
 # # # # # # # # # # # # # # # # # # # # # # # #
@@ -93,6 +103,7 @@ clean-rootfs:
 .PHONY: unshare aptlist kvm kvm.ttS0
 
 unshare:
+	@# -- direct call `unshare` seems not to set up valid uid/gid. Or fancy too much
 	@mmdebstrap --unshare-helper \
 				unshare --fork \
 					--mount --mount-proc --pid --ipc --uts \
@@ -106,6 +117,7 @@ unshare:
 							PS1='(unshare)\w ' \
 							/bin/bash -l
 	@echo '<-- ($@)' >&2
+
 aptlist:
 	@mmdebstrap --unshare-helper \
 			/usr/sbin/chroot $(ROOTFS) \
@@ -130,7 +142,7 @@ push:
 	@echo '--> PUSH to GitHub..' >&2
 	@git push
 commitall: addall
-	@echo '--> COMMIT if STATUS allows..' >&2
+	@echo '--> COMMIT if differs..' >&2
 	@if ! git diff --cached --quiet; then \
 			git commit \
 					-m "sync [$(USER)@$(HOST)]" \

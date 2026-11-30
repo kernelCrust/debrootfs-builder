@@ -1,0 +1,8 @@
+#!/bin/sh
+
+
+get_term_height() {
+    # stty size outputs "rows cols"; fallback to 24 if unavailable
+    rows=$(stty size 2>/dev/null | awk '{print $1}')
+    printf '%s' "${rows:-24}"
+}

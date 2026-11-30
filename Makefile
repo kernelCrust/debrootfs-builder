@@ -50,6 +50,7 @@ HOOKS_OPTS	:= \
 		--customize-hook='chroot "$$1" find /tmp/rootfs-overlay -type f -exec chmod 0644 {} +' \
 		--customize-hook='chroot "$$1" cp -v -a /tmp/rootfs-overlay/. /' \
 		--customize-hook='chroot "$$1" chmod u+x /init' \
+		--customize-hook='chroot "$$1" chmod u+x /opt/sfm' \
 		--verbose
 
 

@@ -1,0 +1,77 @@
+#!/bin/sh
+
+
+export LC_ALL=C
+# -- import funtions --
+BIN_PATH=$(command -v -- "$0" || printf '%s' "./$0")
+LIB_DIR=$(CDPATH= cd -- "$BIN_PATH.d" && pwd)
+. "$LIB_DIR/get_term_height"
+. "$LIB_DIR/read_dir"
+. "$LIB_DIR/go_parent"
+. "$LIB_DIR/draw"
+. "$LIB_DIR/get_current_file"
+. "$LIB_DIR/open_with"
+
+
+# # # # # # # # # # # # # # # # # 
+# -------- INIT / EXIT  --------
+
+# Save original terminal settings
+echo "--> sfm" >&2
+OLD_STTY=$(stty -g)
+
+cleanup() {
+    stty "$OLD_STTY"
+    printf '\033[?25h\033[?1049l'
+	echo "<-- sfm" >&2
+}
+trap cleanup EXIT INT TERM
+
+# Switch to alternate screen, hide cursor, enable raw input
+printf '\033[?1049h\033[?25l'
+stty raw -echo
+
+
+
+# # # # # # # # # # # # # # # # # 
+# --------  MAIN logic  --------
+CURSOR=1
+OFFSET=1
+TOTAL=0
+
+read_dir
+while true; do
+    draw
+    # Read single byte from stdin
+    KEY=$(dd bs=1 count=1 2>/dev/null)
+
+    case "$KEY" in
+		i)
+			open_with "${EDITOR:-vim}"
+			;;
+		e)
+			open_with "${PAGER:-less}"
+			;;
+        j)
+            [ "$CURSOR" -lt "$TOTAL" ] && CURSOR=$((CURSOR + 1))
+            ;;
+        k)
+            [ "$CURSOR" -gt 1 ] && CURSOR=$((CURSOR - 1))
+            ;;
+        h)
+            go_parent
+            ;;
+        l)
+            TARGET=$(get_current_file)
+            if [ "$TARGET" = ".." ]; then
+                go_parent
+            elif [ -d "$TARGET" ]; then
+                cd "$TARGET" && CURSOR=1 && OFFSET=1 && read_dir
+            fi
+            ;;
+        q)
+            break
+            ;;
+    esac
+done
+

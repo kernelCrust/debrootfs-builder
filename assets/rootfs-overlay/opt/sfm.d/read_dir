@@ -1,0 +1,15 @@
+#!/bin/sh
+
+
+read_dir() {
+    # Build newline-separated file list with ".." always first
+    FILE_LIST="..
+$(ls -1A 2>/dev/null)"
+    VIEW_LIST="..
+$(ls -lAhp 2>/dev/null | sed '1d')"
+
+    TOTAL=$(printf '%s\n' "$FILE_LIST" | wc -l)
+
+    [ "$CURSOR" -gt "$TOTAL" ] && CURSOR="$TOTAL"
+    [ "$CURSOR" -lt 1 ] && CURSOR=1
+}

@@ -1,0 +1,17 @@
+#!/bin/sh
+
+go_parent() {
+    # Do nothing if already at filesystem root
+    [ "$PWD" = "/" ] && return
+
+    # Extract current directory basename before moving up
+    prev_dir="${PWD##*/}"
+    cd .. || return
+    OFFSET=1
+    read_dir
+
+    # Find exact line index of prev_dir in the new FILE_LIST
+    found_idx=$(printf '%s\n' "$FILE_LIST" | \
+		awk -v target="$prev_dir" '$0 == target {print NR; exit}')
+    CURSOR="${found_idx:-1}"
+}

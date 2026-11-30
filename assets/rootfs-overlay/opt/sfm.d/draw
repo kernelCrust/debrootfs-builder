@@ -1,0 +1,58 @@
+#!/bin/sh
+
+draw() {
+    term_h=$(get_term_height)
+    # Reserve 4 lines for header and spacing
+    view_h=$((term_h - 4))
+    [ "$view_h" -lt 1 ] && view_h=1
+
+    # Adjust viewport offset so cursor stays visible
+    if [ "$CURSOR" -lt "$OFFSET" ]; then
+        OFFSET="$CURSOR"
+    elif [ "$CURSOR" -ge $((OFFSET + view_h)) ]; then
+        OFFSET=$((CURSOR - view_h + 1))
+    fi
+
+    end_idx=$((OFFSET + view_h - 1))
+
+    printf '\033[H\033[2J'
+    printf '[%s] (%d/%d)\r\n' "$PWD" "$CURSOR" "$TOTAL"
+    printf 'j:down | k:up | h:back | l:enter | q:quit\r\n\r\n'
+
+    # Slice only the visible window using sed and print lines
+    IDX="$OFFSET"
+    printf '%s\n' "$VIEW_LIST" | sed -n "${OFFSET},${end_idx}p" | while IFS= read -r line; do
+        [ -z "$line" ] && continue
+
+		# Highliting
+		color=""
+		case "$line" in
+            d*)
+                # Directory
+                color='\033[1;96m'
+                ;;
+            l*)
+                # Symlink
+                color='\033[1;93m'
+                ;;
+            b*|c*|p*|s*)
+                # Device, FIFO, or socket
+                color='\033[1;35m'
+                ;;
+            -[r-][w-][xsS]*|-[r-][w-]-[r-][w-][xsS]*|-[r-][w-]-[r-][w-]-[r-][w-][xtT]*)
+                # Executable regular file
+                color='\033[1;92m'
+                ;;
+			*)
+				reset=""
+				;;
+		esac
+
+        if [ "$IDX" -eq "$CURSOR" ]; then
+            printf '\033[7m%b > %s \033[0m\r\n' "$color" "$line"
+        else
+            printf '   %b%s\033[0m\r\n' "$color" "$line"
+        fi
+        IDX=$((IDX + 1))
+    done
+}

@@ -1,0 +1,24 @@
+#!/bin/sh
+
+open_with() {
+	tool="$1"
+    target=$(get_current_file)
+    # Proceed only if target exists and is not a directory
+    [ -z "$target" ] && return
+    [ -d "$target" ] && return
+
+    # Restore normal terminal state for the editor
+    stty "$OLD_STTY"
+    printf '\033[?25h\033[?1049l'
+
+    # Launch vim (fallback to vi or $EDITOR if set)
+	"$tool" -- "$target"
+
+    # Re-enter alternate screen and raw mode
+    printf '\033[?1049h\033[?25l'
+    stty raw -echo
+
+    # Refresh directory listing in case file size/mtime changed
+    read_dir
+}
+

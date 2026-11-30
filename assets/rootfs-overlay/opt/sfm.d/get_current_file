@@ -1,0 +1,5 @@
+#!/bin/sh
+
+get_current_file() {
+    printf '%s\n' "$FILE_LIST" | sed -n "${CURSOR}p"
+}

@@ -17,41 +17,27 @@ draw() {
 
     printf '\033[H\033[2J'
     printf '[%s] (%d/%d)\r\n' "$PWD" "$CURSOR" "$TOTAL"
-    printf 'j:down | k:up | h:back | l:enter | q:quit\r\n\r\n'
+    printf 'j/k:move | J/K:half-page | h/l:dir | i:edit | e:view | q:quit\r\n\r\n'
 
     # Slice only the visible window using sed and print lines
     IDX="$OFFSET"
     printf '%s\n' "$VIEW_LIST" | sed -n "${OFFSET},${end_idx}p" | while IFS= read -r line; do
         [ -z "$line" ] && continue
 
-		# Highliting
 		color=""
 		case "$line" in
-            d*)
-                # Directory
-                color='\033[1;96m'
-                ;;
-            l*)
-                # Symlink
-                color='\033[1;93m'
-                ;;
-            b*|c*|p*|s*)
-                # Device, FIFO, or socket
-                color='\033[1;35m'
-                ;;
-            -[r-][w-][xsS]*|-[r-][w-]-[r-][w-][xsS]*|-[r-][w-]-[r-][w-]-[r-][w-][xtT]*)
-                # Executable regular file
-                color='\033[1;92m'
-                ;;
-			*)
-				reset=""
-				;;
+            1*) color='\033[1;96m' ;;
+            2*) color='\033[1;93m' ;;
+            3*) color='\033[1;35m' ;;
+			4*) color='\033[1;92m' ;;
 		esac
 
+		clean_line="${line#?}"
+
         if [ "$IDX" -eq "$CURSOR" ]; then
-            printf '\033[7m%b > %s \033[0m\r\n' "$color" "$line"
+            printf '\033[7m%b > %s \033[0m\r\n' "$color" "$clean_line"
         else
-            printf '   %b%s\033[0m\r\n' "$color" "$line"
+            printf '   %b%s\033[0m\r\n' "$color" "$clean_line"
         fi
         IDX=$((IDX + 1))
     done

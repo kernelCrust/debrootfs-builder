@@ -3,10 +3,27 @@
 
 read_dir() {
     # Build newline-separated file list with ".." always first
-    FILE_LIST="..
-$(ls -1A 2>/dev/null)"
-    VIEW_LIST="..
-$(ls -lAhp 2>/dev/null | sed '1d')"
+	files=$(ls -1A 2>/dev/null)
+    views=$(ls -lAhp 2>/dev/null | \
+		sed \
+			-e '1d' \
+				-e '/^d/s/^/1/' -e 't' \
+				-e '/^l/s/^/2/' -e 't' \
+				-e '/^[bcps]/s/^/3/' -e 't' \
+					-e '/^-..[xs]/s/^/4/' -e 't' \
+					-e '/^-.....[xs]/s/^/4/' -e 't' \
+					-e '/^-........[xt]/s/^/4/' -e 't' \
+			-e 's/^/0/'
+	)
+	if [ "$PWD" != "/" ]; then
+		FILE_LIST="..
+$files"
+		VIEW_LIST="1..
+$views"
+	else
+		FILE_LIST="$files"
+		VIEW_LIST="$views"
+	fi
 
     TOTAL=$(printf '%s\n' "$FILE_LIST" | wc -l)
 

@@ -21,4 +21,3 @@ open_with() {
     # Refresh directory listing in case file size/mtime changed
     read_dir
 }
-

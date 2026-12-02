@@ -9,6 +9,7 @@ WORKDIR	:= ./work-dir
 CACHE	:= $(WORKDIR)/cache
 LOGFILE	:= $(WORKDIR)/bootstrap.log
 INITRD	:= $(WORKDIR)/initrd.img
+SQUASHFS:= $(WORKDIR)/rootfs.sqfs
 
 # -- if not set up inside `.ENV` for using /tmp/some-directory-name
 ROOTFS	?= $(WORKDIR)/chrootfs
@@ -31,6 +32,7 @@ INCL_PKG:= $(shell grep -vE '^\s*(#|$$)' $(PKGS))
 MAIN_OPTS	:= \
 		--architecture=$(ARCH) --mode=$(MODE) --variant=$(VARIANT) \
 		--dpkgopt=$(DPKGOPTS) --aptopt=$(APTOPTS) --include="$(INCL_PKG)" \
+		--components='main,contrib,non-free,non-free-firmware' \
 		--verbose
 
 # --- Caching ---
@@ -40,6 +42,7 @@ CACHE_OPTS	:= \
 		--setup-hook="mkdir -p $(CACHE) $(ROOTFS)/$(VARCACHE)" \
 		--setup-hook="sync-in $(CACHE) /$(VARCACHE)" \
 		--customize-hook="sync-out /$(VARCACHE) $(CACHE)" \
+		--customize-hook='chroot "$$1" apt modernize-sources -y' \
 		--verbose
 #--skip=check/empty,update 
 
@@ -59,26 +62,38 @@ ALL_OPTS	:= $(MAIN_OPTS) $(CACHE_OPTS) $(HOOKS_OPTS)
 
 
 # # # # # # # # # # # # # # # # # # # # # # # #
-.PHONY: dev log all initrd sub-initrd bootstrap clean clean-rootfs clean-workdir
+.PHONY: dev log all initrd squashfs bootstrap clean clean-rootfs clean-workdir
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 dev:
 	@vim Makefile
 
 # # # # # # # # # # # # # # # # # # # # # # # #
-all: bootstrap initrd
+all: bootstrap initrd squashfs
 	@echo '<-- ($@)' >&2
 
 initrd:
 	@# -- work around for saving file in the current user priveleges context
-	@$(MAKE) sub-initrd  4> $(INITRD)
+	@rm -vf $(INITRD)
+	@{ \
+		cd $(ROOTFS) && \
+			mmdebstrap --unshare-helper sh -c \
+				'find . | cpio -o -V -H newc' \
+					| pigz -6; \
+	} > $(INITRD)
 	@echo '<-- ($@)' >&2
-sub-initrd:
-	@# switching to root priveleges inside ChRootFS
-	@cd $(ROOTFS) && \
-		mmdebstrap --unshare-helper find . \
-		| mmdebstrap --unshare-helper cpio -o -V -H newc \
-		| gzip -9 >&4
+squashfs:
+	@rm -vf $(SQUASHFS)
+	@{ \
+		mmdebstrap --unshare-helper \
+			mksquashfs $(ROOTFS) /proc/self/fd/4 \
+				-stream \
+				-noappend \
+				-comp zstd \
+				-Xcompression-level 15 \
+				-wildcards -e 'var/cache/apt/archives/*' 'var/lib/apt/lists/*'; \
+	} > $(SQUASHFS)
+	@mksquashfs -fix $(SQUASHFS)
 	@echo '<-- ($@)' >&2
 
 bootstrap: clean-rootfs

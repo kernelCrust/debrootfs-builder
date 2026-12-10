@@ -23,15 +23,13 @@ user := `id -un`
 
 # Commit staged changes if index is not empty
 @commitall: addall
-    #!/usr/bin/env sh
-    set -eu
     >&2 echo '--> COMMIT if differs..'
-    if ! git diff --cached --quiet; then
+    if ! git diff --cached --quiet; then \
         git commit \
             -m "sync [{{user}}@{{host}}]" \
-            -m "$(git status -s)"
-    else
-        >&2 echo '--- nothing to commit'
+            -m "$(git status -s)"; \
+    else \
+        >&2 echo '--- nothing to commit'; \
     fi
 
 # Stage all changes in working tree

@@ -1,10 +1,15 @@
+# !! SUDO !!
+sudo
+
 # NET etc
-dhcpcd-base
+nftables
+openssh-server
+#dhcpcd-base
 
 # hardware
-kmod
-pciutils
-usbutils
+#kmod ?? --> xz, zstd
+#pciutils
+#usbutils
 
 # FS
 fdisk
@@ -15,3 +20,14 @@ exfatprogs
 # comfort
 file
 tree
+man
+make git
+
+
+# # # # # # # # # # #
+# # # # # # # # # # #
+systemd systemd-sysv
+udev
+
+# # # # # # # # # # #
+# # # # # # # # # # #

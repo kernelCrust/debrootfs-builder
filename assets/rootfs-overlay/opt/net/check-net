@@ -1,0 +1,3 @@
+#!/bin/sh
+
+wget -qO- --timeout=5 http://firefox.com

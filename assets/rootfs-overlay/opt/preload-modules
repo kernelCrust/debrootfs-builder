@@ -1,0 +1,10 @@
+#!/bin/sh
+
+
+#depmod $(uname -r)
+
+MOD_DIR="/lib/modules/$(uname -r)"
+if [ -d "$MOD_DIR" ]; then
+	find "$MOD_DIR" -type f -name '*.ko*' | \
+		sed 's|.*/||; s|\.ko.*||; s|crc32c-intel||' | xargs -r /sbin/modprobe -a
+fi

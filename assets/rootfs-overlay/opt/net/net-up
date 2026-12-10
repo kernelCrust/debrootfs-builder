@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+IFACE="${1:-eth0}"
+HOOK="$(readlink -f -- "$0").d/hook"
+
+if [ -n "$INVOCATION_ID" ]; then
+	# under SystemD
+	OPTS="-f -R"
+else
+	# manually (or otherwise)
+	OPTS="-n -q"
+fi
+
+exec udhcpc -i "$IFACE" -s "$HOOK" -t 5 -T 2 $OPTS

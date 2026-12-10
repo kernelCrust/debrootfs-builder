@@ -18,6 +18,12 @@ mount -t devpts			devpts		/dev/pts	-o noexec,nosuid,gid=5,mode=0620
 
 
 # # # # # # # # # # # # # #
+# MODULES
+echo 'loading hardware drivers -->' >&2
+. /opt/preload-modules
+echo 'loading hardware drivers <--' >&2
+
+# # # # # # # # # # # # # #
 # minimal environment
 export LANG=C
 export LC_ALL=C
@@ -27,7 +33,11 @@ export HOME=/root
 mkdir -p -m 0700 "$HOME"
 
 # # # # # # # # # # # # # #
+# MAIN Init..
+exec /sbin/init
+
+# # # # # # # # # # # # # #
 # rescue shell
 while true; do
-	PS1='(initrd)\w\$ ' setsid /bin/bash #-o vi
+	PS1='(initrd)\w\$ ' exec setsid /bin/bash #-o vi
 done

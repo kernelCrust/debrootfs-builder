@@ -1,0 +1,18 @@
+#!/bin/sh
+
+
+find /sys/devices -path /sys/devices/virtual -prune -o -name uevent -print |
+	while read -r file_name; do
+		if grep -q '^MODALIAS=' "$file_name"; then
+			modalias=$(grep '^MODALIAS=' "$file_name" | cut -d= -f2-)
+			if [ -n "$modalias" ]; then
+				driver=$(grep '^DRIVER=' "$file_name" | cut -d= -f2)
+				devpath=${file_name%/uevent}
+				printf "%s\t%s\t%s\n" \
+					"${driver:-[NO_DRIVER]}" \
+					"$modalias" \
+					"${devpath#/sys/devices/}"
+			fi
+		fi
+	done | sort -u
+

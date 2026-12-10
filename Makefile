@@ -28,8 +28,11 @@ APTOPTS	:= assets/$(PROFILE).apt.conf
 PKGS	:= assets/$(PROFILE).pkg.list
 INCL_PKG:= $(shell grep -vE '^\s*(#|$$)' $(PKGS))
 
+INCL_PKG:= $(INCL_PKG) $(shell grep -vE '^\s*(#|$$)' assets/extra.pkg.list)
+
+
 # --- Options ---
-MAIN_OPTS	:= \
+MAIN_OPTS:= \
 		--architecture=$(ARCH) --mode=$(MODE) --variant=$(VARIANT) \
 		--dpkgopt=$(DPKGOPTS) --aptopt=$(APTOPTS) --include="$(INCL_PKG)" \
 		--components='main,contrib,non-free,non-free-firmware' \
@@ -37,7 +40,7 @@ MAIN_OPTS	:= \
 
 # --- Caching ---
 VARCACHE:= var/cache/apt/archives
-CACHE_OPTS	:= \
+CACHE_OPTS:= \
 		--skip=essential/unlink \
 		--setup-hook="mkdir -p $(CACHE) $(ROOTFS)/$(VARCACHE)" \
 		--setup-hook="sync-in $(CACHE) /$(VARCACHE)" \
@@ -47,15 +50,12 @@ CACHE_OPTS	:= \
 #--skip=check/empty,update 
 
 # --- Hooks -----
-HOOKS_OPTS	:= \
+HOOKS_OPTS:= \
 		--customize-hook="copy-in assets/rootfs-overlay/ /tmp/" \
-		--customize-hook='chroot "$$1" chown -R 0:0 /tmp/rootfs-overlay' \
-		--customize-hook='chroot "$$1" find /tmp/rootfs-overlay -type f -exec chmod 0644 {} +' \
-		--customize-hook='chroot "$$1" cp -v -a /tmp/rootfs-overlay/. /' \
-		--customize-hook='chroot "$$1" chmod u+x /init' \
-		--customize-hook='chroot "$$1" chmod u+x /opt/interactive-ls/ils' \
+		--customize-hook="copy-in assets/tuning.sh /tmp/" \
+		--customize-hook='chroot "$$1" chmod u+x /tmp/tuning.sh' \
+		--customize-hook='chroot "$$1" /tmp/tuning.sh' \
 		--verbose
-
 
 # --- All-in-one Options -----
 ALL_OPTS	:= $(MAIN_OPTS) $(CACHE_OPTS) $(HOOKS_OPTS)
@@ -67,6 +67,8 @@ ALL_OPTS	:= $(MAIN_OPTS) $(CACHE_OPTS) $(HOOKS_OPTS)
 # # # # # # # # # # # # # # # # # # # # # # # #
 dev:
 	@vim Makefile
+edit:
+	@vim assets/tuning.sh
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 all: bootstrap initrd squashfs
@@ -78,9 +80,11 @@ initrd:
 	@{ \
 		cd $(ROOTFS) && \
 			mmdebstrap --unshare-helper sh -c \
-				'find . | cpio -o -V -H newc' \
-					| pigz -6; \
+				'find . | cpio -o -V -H newc' | \
+					pigz -6; \
 	} > $(INITRD)
+					@#zstd -T0 -19; \
+						#
 	@echo '<-- ($@)' >&2
 squashfs:
 	@rm -vf $(SQUASHFS)

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -euo pipefail
 
-COMMON_ARG="-m 16G -cpu host \
+COMMON_ARG="-m 2G -cpu host \
 -kernel /boot/vmlinuz-6.12.107+deb13-amd64 \
 -initrd $INITRD \
 "
@@ -9,11 +9,11 @@ RUNNER=kvm
 
 case "$1" in
     kvm) 
-			EXTRA_ARG="-net nic -net user"
+			EXTRA_ARG="-nic user,hostfwd=tcp::2222-:22"
 			APPEND=''
 			;;
     kvm.ttyS0) 
-			EXTRA_ARG="-net nic -net user"
+			EXTRA_ARG="-nic user,hostfwd=tcp::2222-:22"
 			APPEND='console=ttyS0'
 			;;
     microvm) 

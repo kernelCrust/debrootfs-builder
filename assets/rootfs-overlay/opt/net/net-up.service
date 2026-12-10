@@ -1,0 +1,16 @@
+[Unit]
+Description=BusyBox DHCP client on %i
+Wants=network.target
+Before=network.target network-online.target ssh.service
+After=systemd-udev-settle.service
+
+[Service]
+Type=simple
+ExecStart=/opt/net/net-up %i
+ExecStopPost=/sbin/ip addr flush dev %i
+ExecStopPost=/sbin/ip link set %i down
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+
+
+case "$1" in
+	deconfig)
+		ip addr flush dev "$interface"
+		ip link set "$interface" up
+		;;
+	bound|renew)
+		ip addr replace "$ip/${mask:-24}" dev "$interface"
+		if [ -n "$router" ]; then
+			gw=$(echo "$router" | awk '{print $1}')	# keep the only first router if not the only
+			ip route replace default via "$gw" dev "$interface"
+		fi
+		if [ -n "$dns" ]; then
+			mkdir -vp /etc
+			: > /etc/resolv.conf	# clean/create empty
+			for ns in $dns; do
+				echo "nameserver $ns" >> /etc/resolv.conf
+			done
+		fi
+		;;
+esac

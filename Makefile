@@ -149,27 +149,7 @@ kvm kvm.ttyS0 microvm:
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
-.PHONY: sync pull push commitall addall
-HOST:= $(shell hostname -s)
-USER:= $(shell id -un)
 
-sync: commitall pull push
+sync:
+	@just -f justfiles/git.just -d . sync
 	@echo '<-- ($@)' >&2
-pull:
-	@echo '--> PULL from GitHub..' >&2
-	@git pull
-push:
-	@echo '--> PUSH to GitHub..' >&2
-	@git push
-commitall: addall
-	@echo '--> COMMIT if differs..' >&2
-	@if ! git diff --cached --quiet; then \
-			git commit \
-					-m "sync [$(USER)@$(HOST)]" \
-					-m "$$(git status -s)"; \
-		else \
-			echo '--- nothing to commit' >&2; \
-	fi
-addall:
-	@echo '--> ADD-ALL..' >&2
-	@git add .

@@ -10,22 +10,22 @@ user := `id -un`
 	vim '{{justfile()}}'
 
 # Full repository sync: stage, commit, pull, and push
-@sync: commitall pull push
+@sync: _commitall _pull _push
 	pwd
 	echo '<-- ({{recipe_name()}})'
 
 # Pull changes from remote
-@pull:
+@_pull:
     echo '--> PULL from GitHub..'
     git pull
 
 # Push local commits to remote
-@push:
+@_push:
     echo '--> PUSH to GitHub..'
     git push
 
 # Commit staged changes if index is not empty
-@commitall: addall
+@_commitall: _addall
     echo '--> COMMIT if differs..'
     if ! git diff --cached --quiet; then \
         git commit \
@@ -36,7 +36,7 @@ user := `id -un`
     fi
 
 # Stage all changes in working tree
-@addall:
+@_addall:
     echo '--> ADD-ALL..'
     git add .
 

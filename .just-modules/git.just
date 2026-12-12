@@ -1,3 +1,5 @@
+set no-cd := true
+
 # System metadata evaluated once at startup
 host := `hostname -s`
 user := `id -un`
@@ -9,7 +11,8 @@ user := `id -un`
 
 # Full repository sync: stage, commit, pull, and push
 @sync: commitall pull push
-    echo '<-- ({{recipe_name()}})'
+	pwd
+	echo '<-- ({{recipe_name()}})'
 
 # Pull changes from remote
 @pull:

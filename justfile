@@ -1,16 +1,22 @@
-
+mod git '.just-modules/git.just'
 
 
 # # # # # # # # # # # # # # # # # # # # #
-# edit justfile itself (as default)
-edit:
-	@vim justfile
+
+# print targets list
+@default:
+	just -f "{{justfile()}}" --list
+# edit itself
+@edit:
+	exec vim "{{justfile()}}"
 
 
 
 
 # # # # # # # # # # # # # # # # # # # # #
 # sync with github repo
-@git-sync:
-	just -f justfiles/git.just -d . sync
+@sync:
+	pwd
+	just git::sync
+	#just -f justfiles/git.just -d . sync
 	>&2 echo '<-- ({{recipe_name()}})'

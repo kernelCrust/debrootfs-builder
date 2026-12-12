@@ -11,6 +11,6 @@ edit:
 
 # # # # # # # # # # # # # # # # # # # # #
 # sync with github repo
-@sync:
+@git-sync:
 	just -f justfiles/git.just -d . sync
 	>&2 echo '<-- ({{recipe_name()}})'

@@ -26,10 +26,15 @@ fi
 # # # # # # # # # # # # # # # # # # # # # # # #
 chown -R 0:0 /tmp/rootfs-overlay
 find /tmp/rootfs-overlay -type f -exec chmod 0644 {} +
-cp -v -a /tmp/rootfs-overlay/. /
 
-# # # # # # # # # # # # # # # # # # # # # # # #
+chown -R 0:0 /tmp/modroot
+find /tmp/modroot -type f -exec chmod 0644 {} +
+mkdir -vp /tmp/rootfs-overlay/usr/
+mv -v /tmp/modroot/lib /tmp/rootfs-overlay/usr/
+
+cp -v -a /tmp/rootfs-overlay/. /
 depmod -a "$KERNEL_VER"
+
 # # # # # # # # # # # # # # # # # # # # # # # #
 
 chmod u+x /init
@@ -64,3 +69,4 @@ EOF
 # # # # # # # # # # # # # # # # # # # # # # # #
 useradd -m -s /bin/bash -G sudo ruler
 echo "ruler:rooter" | chpasswd
+

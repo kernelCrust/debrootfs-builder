@@ -1,0 +1,66 @@
+##################
+# ---- MAIN ---- #
+loop
+virtio_blk
+virtio_scsi
+usbcore
+usb-common
+xhci-hcd
+xhci-pci
+ehci-hcd
+ehci-pci
+usb-storage
+uas
+nvme-auth
+nvme-core
+nvme
+scsi_mod
+scsi_common
+sd_mod
+sr_mod
+ahci
+libahci
+libata
+ata_piix
+cdrom
+crc32c-intel
+crc32c_generic
+jbd2
+mbcache
+crc16
+ext4
+overlay
+squashfs
+fat
+vfat
+exfat
+isofs
+nls_utf8
+nls_iso8859-1
+nls_cp437
+
+
+##################
+# - Bacis NET -- #
+virtio_net
+e1000
+e1000e
+r8169
+
+##################
+# - Extend NET - #
+nf_tables
+nft_chain_nat
+nft_mask
+nft_ct
+nft_fib_inet
+veth
+bridge
+tun
+tun2
+
+##################
+# SAMSUNG NetBook
+# ethernet
+sky2
+

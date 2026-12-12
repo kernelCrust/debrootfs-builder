@@ -1,15 +1,14 @@
 set no-cd := true
-
 # System metadata evaluated once at startup
 host := `hostname -s`
 user := `id -un`
 
 
-# edit justfile itself (as default)
+# Edit justfile itself (as default)
 @edit:
 	vim '{{justfile()}}'
 
-# Full repository sync: stage, commit, pull, and push
+# Full sync with remote repo
 @sync: _commitall _pull _push
 	pwd
 	echo '<-- ({{recipe_name()}})'
@@ -18,12 +17,10 @@ user := `id -un`
 @_pull:
     echo '--> PULL from GitHub..'
     git pull
-
 # Push local commits to remote
 @_push:
     echo '--> PUSH to GitHub..'
     git push
-
 # Commit staged changes if index is not empty
 @_commitall: _addall
     echo '--> COMMIT if differs..'
@@ -34,7 +31,6 @@ user := `id -un`
     else \
         echo '--- nothing to commit'; \
     fi
-
 # Stage all changes in working tree
 @_addall:
     echo '--> ADD-ALL..'

@@ -1,5 +1,5 @@
 export
--include .ENV
+-include .env
 SHELL	:= /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
@@ -156,6 +156,5 @@ kvm kvm.ttyS0 microvm:
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
 
-git-sync:
-	@just -f justfiles/git.just -d . sync
-	@echo '<-- ($@)' >&2
+sync:
+	@just -f .just-modules/git.just sync

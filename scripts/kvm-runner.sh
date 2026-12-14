@@ -1,5 +1,5 @@
 #!/bin/sh
-set -euo pipefail
+set -eu
 
 COMMON_ARG="-m 2G -cpu host \
 -kernel /boot/vmlinuz-6.12.107+deb13-amd64 \

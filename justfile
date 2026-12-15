@@ -75,18 +75,6 @@ mod kmods		'.just-modules/kmods.just'
 # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # #
 
-@initrd:
-	rm -vf {{INITRD}}
-	{ \
-		cd {{ROOTFS}} && \
-			mmdebstrap --unshare-helper sh -c \
-				'find . | cpio -o -V -H newc' | \
-					pigz -6; \
-	} > {{INITRD}}
-	#				@#zstd -T0 -19; \
-	#					#
-	echo '<-- ({{recipe_name()}})'
-
 @bootstrap: clean-rootfs _stage-modules
 	mkdir -vp {{CACHE}}
 	mmdebstrap --unshare-helper mkdir -pv {{ROOTFS}}

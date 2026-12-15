@@ -1,0 +1,22 @@
+# # # # # # # # # # # # # # # # # # # # # # # #
+dev:
+	@vim Makefile
+
+# # # # # # # # # # # # # # # # # # # # # # # #
+
+squashfs:
+	@rm -vf $(SQUASHFS)
+	@{ \
+		mmdebstrap --unshare-helper \
+			mksquashfs $(ROOTFS) /proc/self/fd/4 \
+				-stream \
+				-noappend \
+				-comp zstd \
+				-Xcompression-level 15 \
+				-wildcards -e 'var/cache/apt/archives/*' 'var/lib/apt/lists/*'; \
+	} > $(SQUASHFS)
+	@mksquashfs -fix $(SQUASHFS)
+	@echo '<-- ($@)' >&2
+
+# # # # # # # # # # # # # # # # # # # # # # # #
+# # # # # # # # # # # # # # # # # # # # # # # #

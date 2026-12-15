@@ -49,15 +49,30 @@ r8169
 
 ##################
 # - Extend NET - #
+#
+# net-filter
+#
 nf_tables
-nft_chain_nat
-nft_mask
+nf_conntrack
+nf_nat
+
 nft_ct
+nft_masq
+nft_chain_nat
+nft_redir
+nft_nat
+nft_limit
 nft_fib_inet
+nft_reject_inet
+
+nft_log
+nfnetlink_log
+nf_log_syslog
+
+# some virtual connections
 veth
 bridge
 tun
-tun2
 
 ##################
 # SAMSUNG NetBook

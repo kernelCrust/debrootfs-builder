@@ -5,16 +5,16 @@ SHELL	:= /bin/bash
 
 
 # -- Working environment --
-WORKDIR	:= ./work-dir
-MOD_ROOT:= $(WORKDIR)/modroot
-MOD_LIST:= assets/modules.list
-CACHE	:= $(WORKDIR)/cache
-LOGFILE	:= $(WORKDIR)/bootstrap.log
-INITRD	:= $(WORKDIR)/initrd.img
-SQUASHFS:= $(WORKDIR)/rootfs.sqfs
+#WORKDIR	:= ./work-dir
+#MOD_ROOT:= $(WORKDIR)/modroot
+#MOD_LIST:= assets/modules.list
+#CACHE	:= $(WORKDIR)/cache
+#LOGFILE	:= $(WORKDIR)/bootstrap.log
+#INITRD	:= $(WORKDIR)/initrd.img
+#SQUASHFS:= $(WORKDIR)/rootfs.sqfs
 
 # -- if not set up inside `.ENV` for using /tmp/some-directory-name
-ROOTFS	?= $(WORKDIR)/chrootfs
+#ROOTFS	?= $(WORKDIR)/chrootfs
 
 
 # --- Base setup ---
@@ -68,8 +68,6 @@ ALL_OPTS	:= $(MAIN_OPTS) $(CACHE_OPTS) $(HOOKS_OPTS)
 # # # # # # # # # # # # # # # # # # # # # # # #
 dev:
 	@vim Makefile
-edit:
-	@vim assets/tuning.sh
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 all: bootstrap initrd squashfs
@@ -109,10 +107,6 @@ bootstrap: clean-rootfs generate-modules
 		mmdebstrap $(ALL_OPTS) $(SUITE) $(ROOTFS)
 	@echo '<-- ($@)' >&2
 
-generate-modules:
-	@rm -vrf $(MOD_ROOT)
-	@just -f justfiles/modules.just -d . generate-modules
-	@echo '<-- ($@)' >&2
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 clean: clean-rootfs clean-workdir
@@ -125,33 +119,6 @@ clean-rootfs:
 		rm -rfv "$(ROOTFS)" \
 	@echo '<-- ($@)' >&2
 
-# # # # # # # # # # # # # # # # # # # # # # # #
-.PHONY: unshare aptlist kvm kvm.ttS0 microvm
-
-unshare:
-	@# -- direct call `unshare` seems not to set up valid uid/gid. Or fancy too much
-	@mmdebstrap --unshare-helper \
-				unshare --fork \
-					--mount --mount-proc --pid --ipc --uts \
-					--root=$(ROOTFS) \
-						/usr/bin/env -i \
-							LANG=C \
-							LC_ALL=C \
-							TERM=linux \
-							HOME=/root \
-							PATH=/usr/sbin:/usr/bin:/sbin:/bin \
-							PS1='(unshare)\w ' \
-							/bin/bash -l
-	@echo '<-- ($@)' >&2
-
-aptlist:
-	@mmdebstrap --unshare-helper \
-			/usr/sbin/chroot $(ROOTFS) \
-				apt list --installed
-	@echo '<-- ($@)' >&2
-
-kvm kvm.ttyS0 microvm:
-	@scripts/kvm-runner.sh $@
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #

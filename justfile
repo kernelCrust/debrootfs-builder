@@ -44,7 +44,7 @@ CACHE_OPTS:= \
 		' --setup-hook="mkdir -p ' + CACHE +' '+ ROOTFS / VARCACHE +'"' + \
 		' --setup-hook="sync-in ' + CACHE +' '+ /VARCACHE + '"' + \
 		' --customize-hook="sync-out '  /VARCACHE +' '+ CACHE + '"' + \
-		' --customize-hook="chroot \"$1\" apt modernize-sources -y"' + \
+		' --customize-hook="chroot \"\$1\" apt modernize-sources -y"' + \
 		' --verbose'
 
 # --- Hooks -----

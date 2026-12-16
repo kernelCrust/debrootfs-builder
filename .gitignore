@@ -1,6 +1,8 @@
 .ENV
 .env
 
+.just-modules
+.just-scripts
 
 /work-dir/
 /cache/

@@ -68,5 +68,5 @@ EOF
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
 useradd -m -s /bin/bash -G sudo ruler
-echo "ruler:rooter" | chpasswd
+useradd -m -s /bin/bash podrunner
 

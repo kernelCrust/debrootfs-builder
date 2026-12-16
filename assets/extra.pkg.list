@@ -30,4 +30,13 @@ systemd systemd-sysv
 udev
 
 # # # # # # # # # # #
-# # # # # # # # # # #
+# ---- PODMAN ----  #
+podman
+dbus-broker
+dbus-user-session
+uidmap
+passt
+libpam-systemd
+aardvark-dns
+# rootfs-less test
+slirp4netns

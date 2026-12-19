@@ -105,6 +105,25 @@ Pin: release n=forky
 Pin-Priority: 50
 EOF
 
+# -----    FORKY repos -----
+APT_UPDATER_GROUP="apt-updater"
+
+# Create the dedicated system group if it does not exist
+getent group "${APT_UPDATER_GROUP}" >/dev/null || groupadd --system "${APT_UPDATER_GROUP}"
+# Add sudoers rule for the group
+cat << EOF > /etc/sudoers.d/apt-nopasswd
+# Allow members of ${APT_UPDATER_GROUP} to run routine apt maintenance without password
+%${APT_UPDATER_GROUP} ALL=(root) NOPASSWD: /usr/bin/apt update, /usr/bin/apt upgrade, /usr/bin/apt upgrade -y, /usr/bin/apt autoremove, /usr/bin/apt autoremove -y
+EOF
+# Validate syntax before finalizing the image
+visudo -cf /etc/sudoers.d/apt-nopasswd
+# Set strict permissions required by sudo
+chmod 0440 /etc/sudoers.d/apt-nopasswd
+
+# ----- just from FORKY repos -----
+apt-get update
+apt-get install -y -t forky just
+
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #

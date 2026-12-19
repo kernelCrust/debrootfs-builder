@@ -7,7 +7,7 @@ openssh-server
 #dhcpcd-base
 
 # hardware
-#kmod ?? --> xz, zstd
+kmod
 #pciutils
 #usbutils
 
@@ -21,13 +21,19 @@ exfatprogs
 file
 tree
 man
-make git
+#make
+git
 
+# comfort 2.0
+just
+tmux vifm
+bash-completion
 
 # # # # # # # # # # #
 # # # # # # # # # # #
 systemd systemd-sysv
 udev
+systemd-timesyncd
 
 # # # # # # # # # # #
 # ---- PODMAN ----  #
@@ -39,4 +45,4 @@ passt
 libpam-systemd
 aardvark-dns
 # rootfs-less test
-slirp4netns
+#slirp4netns

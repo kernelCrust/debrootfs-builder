@@ -4,6 +4,7 @@ set export
 
 KERNEL_VER	:= env("KERNEL_VER")
 ROOTFS		:= env("ROOTFS")
+FIRST_RUN	:= env("FIRST_RUN")
 
 # -- Working environment --
 WORKDIR	:= './work-dir'
@@ -54,6 +55,8 @@ HOOKS_OPTS:= \
 		' --customize-hook="copy-in assets/tuning.sh /tmp/"' + \
 		' --customize-hook="chroot \"\$1\" chmod u+x /tmp/tuning.sh"' + \
 		' --customize-hook="chroot \"\$1\" /tmp/tuning.sh"' + \
+		' --customize-hook="upload ' + FIRST_RUN + ' /root/first-run.sh"' + \
+		' --customize-hook="chroot \"\$1\" chmod u+x /root/first-run.sh"' + \
 		' --verbose'
 
 # --- All-in-one Options -----
@@ -74,6 +77,8 @@ mod kmods		'.just-modules/kmods.just'
 
 # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # #
+
+@all: bootstrap unshare::initrd unshare::squashfs
 
 @bootstrap: clean-rootfs _stage-modules
 	mkdir -vp {{CACHE}}

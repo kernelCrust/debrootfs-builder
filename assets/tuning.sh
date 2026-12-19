@@ -37,7 +37,7 @@ depmod -a "$KERNEL_VER"
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 
-chmod u+x /init
+chmod u+x /init						|| true
 chmod +x /opt/interactive-ls/ils
 chmod +x /opt/lsdev
 chmod +x /opt/net/net-up
@@ -49,15 +49,15 @@ systemctl enable bbnet@ens3
 
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
-# 1. Для обычной консоли (tty1)
-mkdir -p /etc/systemd/system/getty@tty1.service.d
-cat << 'EOF' > /etc/systemd/system/getty@tty1.service.d/autologin.conf
-[Service]
-ExecStart=
-ExecStart=-/sbin/agetty --autologin root --noclear %I $TERM
-EOF
+# 1. For the common cosole (tty1)
+#mkdir -p /etc/systemd/system/getty@tty1.service.d
+#cat << 'EOF' > /etc/systemd/system/getty@tty1.service.d/autologin.conf
+#[Service]
+#ExecStart=
+#ExecStart=-/sbin/agetty --autologin root --noclear %I $TERM
+#EOF
 
-# 2. Для serial-консоли QEMU (ttyS0)
+# 2. For the serial-console QEMU (ttyS0)
 mkdir -p /etc/systemd/system/serial-getty@ttyS0.service.d
 cat << 'EOF' > /etc/systemd/system/serial-getty@ttyS0.service.d/autologin.conf
 [Service]
@@ -65,8 +65,50 @@ ExecStart=
 ExecStart=-/sbin/agetty --autologin root --keep-baud 115200,57600,38400,9600 %I $TERM
 EOF
 
-# # # # # # # # # # # # # # # # # # # # # # # #
-# # # # # # # # # # # # # # # # # # # # # # # #
-useradd -m -s /bin/bash -G sudo ruler
-useradd -m -s /bin/bash podrunner
+# X. For the fist system boot
+mkdir -p /etc/systemd/system/
+cat << 'EOF' > /etc/systemd/system/first-run.service
+[Unit]
+Description=First runt setup
+After=local-fs.target
+Wants=local-fs.target
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /root/first-run.sh
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable first-run.service
 
+# # # # # # # # # # # # # # # # # # # # # # # #
+# # # # # # # # # # # # # # # # # # # # # # # #
+# ----- BACKPORTS repo -----
+cat << 'EOF' > /etc/apt/sources.list.d/backports.sources
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie-backports
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+# -----    FORKY repos -----
+cat << 'EOF' > /etc/apt/sources.list.d/forky.sources
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: forky
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+
+cat << 'EOF' > /etc/apt/preferences.d/forky-pin
+Package: *
+Pin: release n=forky
+Pin-Priority: 50
+EOF
+
+
+# # # # # # # # # # # # # # # # # # # # # # # #
+# # # # # # # # # # # # # # # # # # # # # # # #
+rm -vf /etc/ssh/ssh_host_*
+
+rm -f /etc/resolv.conf
+ln -s /run/resolv.conf /etc/resolv.conf

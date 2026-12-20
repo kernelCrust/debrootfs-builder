@@ -1,81 +1,81 @@
 ##################
 # ---- MAIN ---- #
-loop
-virtio_blk
-virtio_scsi
-usbcore
-usb-common
-xhci-hcd
-xhci-pci
-ehci-hcd
-ehci-pci
-usb-storage
-uas
-nvme-auth
-nvme-core
-nvme
-scsi_mod
-scsi_common
-sd_mod
-sr_mod
-ahci
-libahci
-libata
-ata_piix
-cdrom
-crc32c-intel
-crc32c_generic
-jbd2
-mbcache
-crc16
-ext4
-overlay
-squashfs
-fat
-vfat
-exfat
-isofs
-nls_utf8
-nls_iso8859-1
-nls_cp437
+loop				zero
+virtio_blk			zero
+virtio_scsi			zero
+usbcore				zero
+usb-common			zero
+xhci-hcd			zero
+xhci-pci			zero
+ehci-hcd			zero
+ehci-pci			zero
+usb-storage			zero
+uas					zero
+nvme-auth			zero
+nvme-core			zero
+nvme				zero
+scsi_mod			zero
+scsi_common			zero
+sd_mod				zero
+sr_mod				zero
+ahci				zero
+libahci				zero
+libata				zero
+ata_piix			zero
+cdrom				zero
+crc32c-intel		zero
+crc32c_generic		zero
+jbd2				zero
+mbcache				zero
+crc16				zero
+ext4				zero
+overlay				zero
+squashfs			zero
+fat					zero
+vfat				zero
+exfat				zero
+isofs				zero
+nls_utf8			zero
+nls_iso8859-1		zero
+nls_cp437			zero
 
 
 ##################
 # - Bacis NET -- #
-virtio_net
-e1000
-e1000e
-r8169
+virtio_net			zero
+e1000				zero
+e1000e				zero
+r8169						base
 
 ##################
 # - Extend NET - #
 #
 # net-filter
 #
-nf_tables
-nf_conntrack
-nf_nat
+nf_tables					base
+nf_conntrack				base
+nf_nat						base
 
-nft_ct
-nft_masq
-nft_chain_nat
-nft_redir
-nft_nat
-nft_limit
-nft_fib_inet
-nft_reject_inet
+nft_ct						base
+nft_masq					base
+nft_chain_nat				base
+nft_redir					base
+nft_nat						base
+nft_limit					base
+nft_fib_inet				base
+nft_reject_inet				base
 
-nft_log
-nfnetlink_log
-nf_log_syslog
+nft_log						base
+nfnetlink_log				base
+nf_log_syslog				base
 
 # some virtual connections
-veth
-bridge
-tun
+veth						base
+bridge						base
+tun							base
 
 ##################
 # SAMSUNG NetBook
 # ethernet
-sky2
+sky2											netbook-samsung
 

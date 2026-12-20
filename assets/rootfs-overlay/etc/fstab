@@ -9,7 +9,7 @@
 #
 # <file system> <mount point>   <type>  <options>       <dump>  <pass>
 
-# allmost mandatory (tmpfs)
+# almost mandatory (tmpfs)
 tmpfs       /var/tmp                   tmpfs   nosuid,nodev,mode=1777        0 0
 tmpfs       /var/log                   tmpfs   nosuid,nodev,noexec,size=64M  0 0
 tmpfs       /var/lib/systemd/timers    tmpfs   nosuid,nodev,noexec,nofail,size=4M   0 0

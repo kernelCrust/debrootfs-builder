@@ -21,15 +21,12 @@ VARIANT	:= env("VARIANT", 'minbase')
 MODE	:= env("MODE", 'unshare')
 
 # --- Tuning ---
-PROFILE	:= env("PROFILE", "base")
-DPKGOPTS:= 'assets' / PROFILE + '.dpkg.cfg'
-APTOPTS	:= 'assets' / PROFILE + '.apt.conf'
-PKGS	:= 'assets' / PROFILE + '.pkg.list'
+PROFILE		:= env("PROFILE", "podman")
+PROF_DEPS	:= shell(".just-scripts/profile-deps.sh $1", PROFILE)
+INCL_PKG	:= shell(".just-scripts/profile-filter.sh \"$1\" < assets/packages.list", PROF_DEPS)
 
-BASE_PKGS  := shell("grep -vE '^[[:space:]]*(#|$)' $1 | tr '\n' ' '", PKGS)
-EXTRA_PKGS := shell("grep -vE '^[[:space:]]*(#|$)' $1 | tr '\n' ' '", "assets/extra.pkg.list")
-INCL_PKG   := BASE_PKGS + " " + EXTRA_PKGS
-
+DPKGOPTS:= 'assets/default.dpkg.cfg'
+APTOPTS	:= 'assets/default.apt.conf'
 
 # --- Options ---
 MAIN_OPTS:= \
@@ -54,7 +51,7 @@ HOOKS_OPTS:= \
 		' --customize-hook="copy-in ' + MOD_ROOT / ' /tmp/"' + \
 		' --customize-hook="copy-in assets/tuning.sh /tmp/"' + \
 		' --customize-hook="chroot \"\$1\" chmod u+x /tmp/tuning.sh"' + \
-		' --customize-hook="chroot \"\$1\" /tmp/tuning.sh"' + \
+		' --customize-hook="chroot \"\$1\" /tmp/tuning.sh \"'+PROF_DEPS+'\""' + \
 		' --customize-hook="upload ' + FIRST_RUN + ' /root/first-run.sh"' + \
 		' --customize-hook="chroot \"\$1\" chmod u+x /root/first-run.sh"' + \
 		' --verbose'

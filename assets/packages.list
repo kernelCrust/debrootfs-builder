@@ -1,0 +1,55 @@
+busybox-static		zero
+sudo				zero
+
+# NET etc
+ca-certificates		zero
+curl				zero
+iproute2			zero
+nftables					base
+openssh-server				base
+#iputils-ping
+#dhcpcd-base
+
+# comfort
+less				zero
+vim					zero
+file						base
+tree						base
+man							base
+git							base
+#make
+# comfort 2.0
+just						base
+tmux						base
+vifm						base
+bash-completion				base
+
+
+# hardware
+kmod						base
+#pciutils
+#usbutils
+
+# FS
+fdisk						base
+e2fsprogs					base
+dosfstools					base
+exfatprogs					base
+
+
+# # # # # # # # # # #
+systemd								systemd
+systemd-sysv						systemd
+udev								systemd
+systemd-timesyncd					systemd
+
+# # # # # # # # # # #
+podman											podman
+dbus-broker										podman
+dbus-user-session								podman
+uidmap											podman
+passt											podman
+libpam-systemd									podman
+aardvark-dns									podman
+#slirp4netns									podman	# rootfs-less
+

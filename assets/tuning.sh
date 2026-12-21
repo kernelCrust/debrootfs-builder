@@ -48,8 +48,16 @@ chmod +x /opt/net/check-net
 # # # # # # # # # # # # # # # # # # # # # # # #
 case "$1" in
 	*systemd*)
+			# # # # # # # # # # # # # # # # # # # # # # # #
+			# ----- NETWORK -----
 			ln -svf /opt/net/net-up.service /etc/systemd/system/bbnet@.service
-			systemctl enable bbnet@ens3
+			#systemctl enable bbnet@ens3
+			mkdir -vp /etc/udev/rules.d
+cat <<'EOF' > /etc/udev/rules.d/99-z-bbnet.rules
+ACTION=="add|move", SUBSYSTEM=="net", KERNEL=="en*|eth*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="bbnet@%k.service"
+EOF
+
+
 
 			# # # # # # # # # # # # # # # # # # # # # # # #
 			# # # # # # # # # # # # # # # # # # # # # # # #
@@ -119,6 +127,91 @@ EOF
 		;;
 esac
 
+
+# # # # # # # # # # # # # # # # # # # # # # # #
+# # # # # # # # # # # # # # # # # # # # # # # #
+case "$1" in
+	*podman-cuda*)
+			MOD_DIR="/lib/modules/${KERNEL_VER}"
+			# hide optimized modules set
+			mv "$MOD_DIR" "${MOD_DIR}.clean"
+
+			apt-get update
+			# headers for compiling NVIDIA
+			apt-get install -y "linux-headers-${KERNEL_VER}"
+			# NVIDIA & auto-compiling
+			apt-get install -y nvidia-driver nvidia-smi libcuda1
+			# get NVIDIA compiled mods into optimized modules set
+			mkdir -vp "$MOD_DIR" "${MOD_DIR}.clean/updates"
+			cp -a "${MOD_DIR}/updates/dkms" "${MOD_DIR}.clean/updates/"
+			# cleanup
+			apt-get purge -y "linux-headers-*" "linux-image-*"
+			apt-get autoremove -y
+			rm -rf "$MOD_DIR" /boot/* /var/lib/dkms/nvidia-current/*/build
+			# reverting optimized modules set with NVIDIA inside
+			mv "${MOD_DIR}.clean" "$MOD_DIR"
+		#
+		depmod -a "${KERNEL_VER}"
+
+		# Repo: NVIDIA Container Toolkit
+		mkdir -p /etc/apt/keyrings
+		H="nvidia.github.io"
+		P="libnvidia-container"
+			curl -fsSL "https://${H}/${P}/gpgkey" \
+			  | gpg --dearmor --yes -o /etc/apt/keyrings/nvidia-container-toolkit.gpg
+
+cat <<EOF > /etc/apt/sources.list.d/nvidia-container-toolkit.sources
+Types: deb
+URIs: https://${H}/${P}/stable/deb/amd64
+Suites: /
+Signed-By: /etc/apt/keyrings/nvidia-container-toolkit.gpg
+EOF
+		apt-get update
+		apt-get install -y nvidia-container-toolkit
+
+		# 0. UDEV rule for node perm (for rootless access)
+cat <<'EOF' > /etc/udev/rules.d/71-nvidia-caps.rules
+SUBSYSTEM=="nvidia-caps", KERNEL=="nvidia-cap*", MODE="0666"
+EOF
+
+		# 1. Disable cgroups in NVIDIA Container CLI (required for rootless Podman)
+		nvidia-ctk config --in-place --set nvidia-container-cli.no-cgroups=true
+
+		# 2. Ensure NVIDIA kernel modules are loaded at boot (including nvidia_uvm for CUDA)
+		mkdir -p /etc/modules-load.d
+cat <<'EOF' > /etc/modules-load.d/nvidia.conf
+nvidia
+nvidia_uvm
+nvidia_drm
+EOF
+
+		# 3. Create systemd unit to enable Persistence Mode and generate CDI spec in /run/cdi
+cat <<'EOF' > /etc/systemd/system/nvidia-podman-ready.service
+[Unit]
+Description=Prepare NVIDIA devices and CDI spec for rootless Podman
+After=systemd-modules-load.service systemd-udev-settle.service local-fs.target
+Wants=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Creating all device-nodes NVIDIA (also uvm & nvidia-caps), if not created by udev yet
+ExecStartPre=/usr/bin/mkdir -p /run/cdi
+ExecStart=/bin/sh -c '/usr/bin/nvidia-modprobe -u -c=0 || true'
+ExecStart=/bin/sh -c '/usr/bin/nvidia-smi -pm 1 || true'
+ExecStart=/bin/sh -c '[ -d /dev/nvidia-caps ] && chmod 0666 /dev/nvidia-caps/nvidia-cap* || true'
+ExecStart=/bin/sh -c '[ -e /dev/nvidia0 ] && /usr/bin/nvidia-ctk cdi generate --output=/run/cdi/nvidia.yaml || true'
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+		# 4. Enable the unit at image build time
+		systemctl enable nvidia-podman-ready.service
+
+		;;
+esac
+
 # # # # # # # # # # # # # # # # # # # # # # # #
 # # # # # # # # # # # # # # # # # # # # # # # #
 APT_UPDATER_GROUP="apt-updater"
@@ -131,8 +224,6 @@ cat << EOF > /etc/sudoers.d/apt-nopasswd
 # Allow members of ${APT_UPDATER_GROUP} to run routine apt maintenance without password
 %${APT_UPDATER_GROUP} ALL=(root) NOPASSWD: /usr/bin/apt update, /usr/bin/apt upgrade, /usr/bin/apt upgrade -y, /usr/bin/apt autoremove, /usr/bin/apt autoremove -y
 EOF
-# Validate syntax before finalizing the image
-#visudo -cf /etc/sudoers.d/apt-nopasswd
 # Set strict permissions required by sudo
 chmod 0440 /etc/sudoers.d/apt-nopasswd
 
@@ -143,4 +234,7 @@ rm -vf /etc/ssh/ssh_host_*
 
 rm -vf /etc/resolv.conf
 ln -vfs /run/resolv.conf /etc/resolv.conf
+
+#rm -vf /vmlinuz*
+#rm -vf /initrd.img*
 

@@ -44,6 +44,8 @@ udev								systemd
 systemd-timesyncd					systemd
 
 # # # # # # # # # # #
+# ---- PODMAN ----- #
+crun											podman
 podman											podman
 dbus-broker										podman
 dbus-user-session								podman
@@ -52,4 +54,9 @@ passt											podman
 libpam-systemd									podman
 aardvark-dns									podman
 #slirp4netns									podman	# rootfs-less
+
+# - PODMAN + GPU - #
+zstd													podman-cuda
+gnupg													podman-cuda
+#######firmware-misc-nonfree									podman-cuda
 

@@ -21,7 +21,7 @@ VARIANT	:= env("VARIANT", 'minbase')
 MODE	:= env("MODE", 'unshare')
 
 # --- Tuning ---
-PROFILE		:= env("PROFILE", "podman")
+PROFILE		:= env("PROFILE", "podman-cuda")
 PROF_DEPS	:= shell(".just-scripts/profile-deps.sh $1", PROFILE)
 INCL_PKG	:= shell(".just-scripts/profile-filter.sh \"$1\" < assets/packages.list", PROF_DEPS)
 
@@ -76,6 +76,7 @@ mod kmods		'.just-modules/kmods.just'
 # # # # # # # # # # # # # # # # # # # # #
 
 @all: bootstrap unshare::initrd unshare::squashfs
+@main: bootstrap unshare::initrd
 
 @bootstrap: clean-rootfs _stage-modules
 	mkdir -vp {{CACHE}}

@@ -74,6 +74,15 @@ veth						base
 bridge						base
 tun							base
 
+
+# # # # # # # # # # #
+# - PODMAN + GPU - #
+drm														podman-cuda
+drm_kms_helper											podman-cuda
+drm_ttm_helper											podman-cuda
+video													podman-cuda
+
+
 ##################
 # SAMSUNG NetBook
 # ethernet
